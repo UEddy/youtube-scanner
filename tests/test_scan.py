@@ -177,6 +177,20 @@ class ScanTests(unittest.TestCase):
                 self.assertTrue((Path(d) / name).exists())
 
 
+    def test_run_notices_are_single_line_and_raw(self):
+        result, _ = scan()
+        cmds = report.notice_commands(result)
+        self.assertEqual(len(cmds), 1 + len(CONFIG["niches"]))
+        for c in cmds:
+            self.assertTrue(c.startswith("::notice title="))
+            self.assertNotIn("\n", c)
+            self.assertNotIn("\r", c)
+            self.assertNotIn("Est.", c)
+        joined = " ".join(m for _, m in report.notices(result))
+        self.assertIn("Finance Stack", joined)
+        self.assertNotIn("AIza", joined)
+
+
 class TransportTests(unittest.TestCase):
     KEY = "AIzaFAKEKEYFORTESTS000000000000000000"
 

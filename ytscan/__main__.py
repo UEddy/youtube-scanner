@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 from .api import YouTubeClient, http_transport
-from .report import write_all
+from .report import notice_commands, write_all
 from .scan import run_scan
 
 HERE = Path(__file__).resolve().parent.parent
@@ -47,6 +47,9 @@ def main(argv: list[str] | None = None) -> int:
     if step_summary:
         with open(step_summary, "a", encoding="utf-8") as f:
             f.write(summary)
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        for line in notice_commands(result):
+            print(line)
     print(f"Done: {sum(c.is_new for c in result.channels)} new channels, "
           f"{len(result.videos)} videos, {result.search_calls} search calls, "
           f"{result.units} units.")

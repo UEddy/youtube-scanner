@@ -303,3 +303,56 @@ def write_all(result: ScanResult, rpm: dict, folder: Path) -> str:
     (folder / "report.html").write_text(html_page(result, rpm), encoding="utf-8")
     write_csvs(result, rpm, folder)
     return summary
+
+
+# ---------- Run notices (readable through the GitHub API) -------------------
+# Each run also shows a short plain-text report as notices on the run page.
+# They belong to the run, so the 25-day cleanup removes them with it.
+
+NOTICE_LIMIT = 3500  # stays well under GitHub's per-notice size limit
+
+
+def _clip(lines: list[str]) -> str:
+    text = "\n".join(lines)
+    if len(text) > NOTICE_LIMIT:
+        text = text[: NOTICE_LIMIT - 20].rsplit("\n", 1)[0] + "\n(cut for length)"
+    return text
+
+
+def notices(result: ScanResult) -> list[tuple[str, str]]:
+    """Plain-text (title, message) pairs: one for new channels, one per niche."""
+    new = [c for c in result.channels if c.is_new]
+    lines = [f"{len(new)} new channels, {len(result.videos)} recent long-form videos. "
+             f"Quota: {result.search_calls} search calls, {result.units} units."]
+    lines += [f"Warning: {w}" for w in result.warnings]
+    for c in new[:15]:
+        hit = _best_hit(c)
+        lines.append(
+            f"- {c.title} ({', '.join(sorted(c.niches))}) {c.url} | created "
+            f"{day(c.created_at)} | first upload {day(c.first_upload_at)} | subs "
+            f"{num(c.subscribers)} | views {num(c.views)} | videos {num(c.video_count)}"
+            + (f" | top: {hit.title[:60]} ({num(hit.views)})" if hit else ""))
+    out = [(f"New channels {day(result.started_at)}", _clip(lines))]
+    for niche in result.config["niches"]:
+        vids = [v for v in result.videos if v.niche == niche][:10]
+        lines = []
+        for v in vids:
+            c = _find(result, v.channel_id)
+            lines.append(
+                f"- {v.title[:70]} | {v.channel_title} | {day(v.published_at)} | "
+                f"views {num(v.views)} | {mins(v.duration_s)} | channel subs "
+                f"{num(c.subscribers) if c else '?'} | {v.url}")
+        out.append((f"Top videos: {niche}", _clip(lines or ["None found."])))
+    return out
+
+
+def _cmd_escape(text: str, prop: bool = False) -> str:
+    text = text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+    if prop:
+        text = text.replace(":", "%3A").replace(",", "%2C")
+    return text
+
+
+def notice_commands(result: ScanResult) -> list[str]:
+    return [f"::notice title={_cmd_escape(t, True)}::{_cmd_escape(m)}"
+            for t, m in notices(result)]

@@ -21,6 +21,10 @@ and the **Summary** page shows:
 The run also has a downloadable **youtube-scan** file with a styled
 `report.html` and two CSVs (`channels.csv`, `videos.csv`).
 
+A short plain-text version also appears as notices at the top of each run
+(one for new channels, one per niche). They can be read through the GitHub
+API, and they are removed with the run by the 25-day cleanup.
+
 ## What it uses and why it stops where it does
 
 These are YouTube's rules for every API user (checked 12 Dec 2026 against
@@ -113,7 +117,7 @@ labelled as the tool's own estimate, not YouTube data, as the policy requires.
   appears in errors or logs.
 - `ytscan/scan.py`: search, video and channel lookups, new-channel detection.
 - `ytscan/derived.py`: ratios and estimates, off unless accepted.
-- `ytscan/report.py`: job summary, HTML page and CSVs, with all titles escaped.
+- `ytscan/report.py`: job summary, run notices, HTML page and CSVs, with all titles escaped.
 - `config/niches.json`: niches, keywords and budgets.
 - `config/rpm_ranges.json`: RPM bands and their sources.
 - `.github/workflows/scan.yml`: daily run plus 25-day cleanup. Actions are
