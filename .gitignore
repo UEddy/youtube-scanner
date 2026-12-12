@@ -1,0 +1,9 @@
+# Secrets never go in the repo. On GitHub the key lives in an Actions secret.
+.env
+.env.*
+!.env.example
+# Scan output holds other channels' stats; it must not be committed
+# (YouTube allows keeping them 30 days at most).
+out/
+__pycache__/
+*.pyc

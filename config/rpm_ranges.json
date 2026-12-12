@@ -1,0 +1,29 @@
+{
+  "_about": "Creator-side RPM (USD earned per 1,000 views) bands used only for the rough earnings estimate, which is off unless DERIVED_METRICS_ACCEPTED is yes. Long-form, mostly US audience, monetized channel assumed. These are published estimates, not YouTube data. Checked 2026-12-12.",
+  "niches": {
+    "finance": {
+      "rpm_low": 2.01,
+      "rpm_high": 7.30,
+      "sources": [
+        "AIR Media-Tech, Which YouTube niche makes the most money in 2026 (Studio data from 300 channels, May 2025 to May 2026, published 2026-07-01): Business and Finance median RPM $2.01, only 3 channels, directional. https://air.io/en/air-data-findings/which-youtube-niche-makes-the-most-money-in-2026-ranked-by-real-rpm-and-cpm",
+        "vidIQ earnings calculator, read 2026-12-12: Business, 1M US long-form views a month earns $2,736 to $7,296 (so $2.74 to $7.30 RPM)."
+      ]
+    },
+    "tech": {
+      "rpm_low": 1.71,
+      "rpm_high": 4.56,
+      "sources": [
+        "vidIQ earnings calculator, read 2026-12-12: Tech, 1M US long-form views a month earns $1,710 to $4,560.",
+        "AIR Media-Tech (as above): Gadgets and Tech median RPM $2.33, middle half $0.70 to $3.71."
+      ]
+    },
+    "education": {
+      "rpm_low": 2.05,
+      "rpm_high": 10.22,
+      "sources": [
+        "vidIQ earnings calculator, read 2026-12-12: Education, 1M US long-form views a month earns $2,052 to $5,472.",
+        "AIR Media-Tech (as above): Education and Science median RPM $10.22, middle half $2.31 to $19.50. History is not covered by either source; education is used as the nearest match."
+      ]
+    }
+  }
+}

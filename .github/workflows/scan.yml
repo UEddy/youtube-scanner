@@ -1,0 +1,74 @@
+name: Daily YouTube scan
+
+on:
+  schedule:
+    # 06:17 UTC is 07:17 in Lagos. Off the hour because GitHub delays
+    # scheduled runs at busy times like :00.
+    - cron: "17 6 * * *"
+  workflow_dispatch: {}
+
+# Nothing in this workflow can push code or read other secrets.
+permissions:
+  contents: read
+
+concurrency:
+  group: youtube-scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # Pinned to a full commit SHA (v7.0.1) so a moved tag can't change it.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Run scanner
+        env:
+          # Passed as an environment variable only; the code never prints it.
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          # Leave unset until YouTube accepts the Analytics & Reporting use case.
+          DERIVED_METRICS_ACCEPTED: ${{ vars.DERIVED_METRICS_ACCEPTED }}
+        run: python3 -m ytscan --out out
+
+      # Pinned to v7.0.2. Kept 25 days, under YouTube's 30-day limit.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: youtube-scan
+          path: out/
+          retention-days: 25
+          if-no-files-found: ignore
+
+  # Deletes whole runs (logs, summaries, files) older than 25 days, so other
+  # channels' stats never stay longer than YouTube's 30-day limit.
+  cleanup:
+    needs: scan
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Delete runs older than 25 days
+        run: |
+          set -euo pipefail
+          cutoff="$(date -u -d '25 days ago' +%Y-%m-%d)"
+          # Deleted runs drop out of the list, so page 1 is read again each round.
+          for round in $(seq 1 20); do
+            ids="$(gh api "repos/${REPO}/actions/runs?created=<${cutoff}&per_page=100&page=1" --jq '.workflow_runs[].id')"
+            if [ -z "${ids}" ]; then
+              echo "nothing older than ${cutoff} left"
+              exit 0
+            fi
+            for id in ${ids}; do
+              gh api -X DELETE "repos/${REPO}/actions/runs/${id}"
+              echo "deleted run ${id}"
+            done
+          done
+          echo "::warning::still runs older than ${cutoff} after 20 rounds"

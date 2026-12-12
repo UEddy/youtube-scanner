@@ -1,0 +1,27 @@
+{
+  "_about": "What the daily scan looks for. Edit keywords here in the GitHub web editor. Budget: each keyword uses one search call per duration per page, and YouTube allows 100 search calls a day per project, so keep keywords x durations x pages under max_search_calls.",
+  "region": "US",
+  "language": "en",
+  "video_window_days": 45,
+  "max_channel_age_days": 90,
+  "min_video_seconds": 240,
+  "durations": ["medium", "long"],
+  "search_pages_per_keyword": 1,
+  "max_search_calls": 60,
+  "max_units": 3000,
+  "max_channels_to_inspect": 150,
+  "niches": {
+    "economy": {
+      "rpm_niche": "finance",
+      "keywords": ["economy explained", "how the economy works", "federal reserve explained", "stock market explained"]
+    },
+    "tech": {
+      "rpm_niche": "tech",
+      "keywords": ["ai explained", "ai explained for beginners", "how ai works", "tech explained"]
+    },
+    "history": {
+      "rpm_niche": "education",
+      "keywords": ["history mysteries", "unsolved history", "history documentary"]
+    }
+  }
+}
