@@ -117,6 +117,22 @@ class YouTubeClient:
             params["pageToken"] = page_token
         return self._get("search", params)
 
+    def search_relevance(self, q: str, published_after: str | None, region: str,
+                         language: str, max_results: int = 25) -> dict:
+        """One page of the most relevant videos for q (1 search call)."""
+        params = {
+            "part": "snippet",
+            "type": "video",
+            "q": q,
+            "order": "relevance",
+            "regionCode": region,
+            "relevanceLanguage": language,
+            "maxResults": max_results,
+        }
+        if published_after:
+            params["publishedAfter"] = published_after
+        return self._get("search", params)
+
     def videos(self, ids: Iterable[str]) -> list[dict]:
         out: list[dict] = []
         for chunk in _chunks(list(dict.fromkeys(ids)), 50):

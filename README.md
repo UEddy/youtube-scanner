@@ -25,6 +25,28 @@ A short plain-text version also appears as notices at the top of each run
 (one for new channels, one per niche). They can be read through the GitHub
 API, and they are removed with the run by the 25-day cleanup.
 
+## Check an idea before you make it
+
+The **Originality check** workflow tells you whether a video idea is already
+covered. Open **Actions**, pick **Originality check**, press **Run workflow**
+and fill in:
+
+- **idea:** the video's angle in one line.
+- **phrases:** up to 5 search phrases, separated by `;`.
+- **keywords:** optional words that define the angle, separated by commas.
+
+It runs two English searches per phrase (last 12 months and all time, so at
+most 10 search calls), reads views and dates for the results, and drops Shorts
+and non-English videos. The run page then shows a verdict (already done well,
+done but weak, or open) and the 15 closest videos. "Match %" is the tool's own
+word overlap with your idea, not YouTube data.
+
+Before it calls YouTube it counts today's scans and checks (the quota day
+starts at midnight Pacific time) plus the daily scan still to come, and refuses
+if the day's search calls could pass 90 of the 100 allowed. Its results are
+removed with the run by the same 25-day cleanup. Settings are in
+`config/originality.json`.
+
 ## What it uses and why it stops where it does
 
 These are YouTube's rules for every API user (checked 12 Dec 2026 against
@@ -117,6 +139,7 @@ labelled as the tool's own estimate, not YouTube data, as the policy requires.
   appears in errors or logs.
 - `ytscan/scan.py`: search, video and channel lookups, new-channel detection.
 - `ytscan/derived.py`: ratios and estimates, off unless accepted.
+- `ytscan/originality.py`: the on-demand idea check and its quota count.
 - `ytscan/report.py`: job summary, run notices, HTML page and CSVs, with all titles escaped.
 - `config/niches.json`: niches, keywords and budgets.
 - `config/rpm_ranges.json`: RPM bands and their sources.

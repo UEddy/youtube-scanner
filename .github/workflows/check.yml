@@ -1,0 +1,50 @@
+name: Originality check
+
+# Run by hand from the Actions tab: checks whether a video idea is already
+# covered on YouTube before you make it.
+on:
+  workflow_dispatch:
+    inputs:
+      idea:
+        description: "The video's angle in one line"
+        required: true
+        type: string
+      phrases:
+        description: "Up to 5 search phrases, separated by ;"
+        required: true
+        type: string
+      keywords:
+        description: "Optional words that define the angle, separated by commas"
+        required: false
+        type: string
+        default: ""
+
+# Read-only: actions: read is only for counting today's runs against quota.
+permissions:
+  contents: read
+  actions: read
+
+# Shares the scan's queue so two runs never count quota at the same time.
+concurrency:
+  group: youtube-scan
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Pinned to a full commit SHA (v7.0.1) so a moved tag can't change it.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Check the idea
+        env:
+          # Inputs go in as environment variables, never pasted into the script.
+          IDEA: ${{ inputs.idea }}
+          PHRASES: ${{ inputs.phrases }}
+          KEYWORDS: ${{ inputs.keywords }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -m ytscan.originality

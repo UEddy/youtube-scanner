@@ -1,0 +1,13 @@
+{
+  "region": "US",
+  "language": "en",
+  "max_phrases": 5,
+  "results_per_search": 25,
+  "recent_days": 365,
+  "min_video_seconds": 240,
+  "close_match": 0.5,
+  "strong_views": 100000,
+  "search_calls_per_check": 10,
+  "daily_search_limit": 100,
+  "refuse_above": 90
+}
