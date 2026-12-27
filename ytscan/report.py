@@ -319,30 +319,58 @@ def _clip(lines: list[str]) -> str:
     return text
 
 
-def notices(result: ScanResult) -> list[tuple[str, str]]:
-    """Plain-text (title, message) pairs: one for new channels, one per niche."""
-    new = [c for c in result.channels if c.is_new]
-    lines = [f"{len(new)} new channels, {len(result.videos)} recent long-form videos. "
-             f"Quota: {result.search_calls} search calls, {result.units} units."]
-    lines += [f"Warning: {w}" for w in result.warnings]
-    for c in new[:15]:
-        hit = _best_hit(c)
-        lines.append(
-            f"- {c.title} ({', '.join(sorted(c.niches))}) {c.url} | created "
-            f"{day(c.created_at)} | first upload {day(c.first_upload_at)} | subs "
-            f"{num(c.subscribers)} | views {num(c.views)} | videos {num(c.video_count)}"
+SMALL_CHANNEL_SUBS = 100_000  # "small" for the breakout list; hidden counts as small
+
+
+def _channel_line(c: Channel) -> str:
+    hit = _best_hit(c)
+    return (f"- {c.title} {c.url} | created {day(c.created_at)} | first upload "
+            f"{day(c.first_upload_at)} | subs {num(c.subscribers)} | views {num(c.views)} | "
+            f"videos {num(c.video_count)}"
             + (f" | top: {hit.title[:60]} ({num(hit.views)})" if hit else ""))
-    out = [(f"New channels {day(result.started_at)}", _clip(lines))]
-    for niche in result.config["niches"]:
-        vids = [v for v in result.videos if v.niche == niche][:10]
-        lines = []
-        for v in vids:
-            c = _find(result, v.channel_id)
-            lines.append(
-                f"- {v.title[:70]} | {v.channel_title} | {day(v.published_at)} | "
-                f"views {num(v.views)} | {mins(v.duration_s)} | channel subs "
-                f"{num(c.subscribers) if c else '?'} | {v.url}")
-        out.append((f"Top videos: {niche}", _clip(lines or ["None found."])))
+
+
+def notices(result: ScanResult) -> list[tuple[str, str]]:
+    """Plain-text (title, message) pairs for the run page. Raw YouTube data
+    only: lists and counts of what this scan found, no averages or ratios."""
+    niches = list(result.config["niches"])
+    by_id = {c.id: c for c in result.channels}
+    lines = [f"{sum(c.is_new for c in result.channels)} new channels and "
+             f"{len(result.videos)} recent long-form videos found. Quota: "
+             f"{result.search_calls} search calls, {result.units} units.",
+             "Found per niche (English / other language):"]
+    for n in niches:
+        new = [c for c in result.channels if c.is_new and n in c.niches]
+        vids = [v for v in result.videos if v.niche == n]
+        lines.append(f"- {n}: new channels {sum(c.english for c in new)} / "
+                     f"{sum(not c.english for c in new)}; videos "
+                     f"{sum(v.english for v in vids)} / {sum(not v.english for v in vids)}")
+    lines += [f"Warning: {w}" for w in result.warnings]
+    other = [c for c in result.channels if c.is_new and not c.english][:5]
+    if other:
+        lines.append("Biggest new non-English channels: " + "; ".join(
+            f"{c.title} ({', '.join(sorted(c.niches))})" for c in other))
+    out = [(f"Scan summary {day(result.started_at)}", _clip(lines))]
+
+    for n in niches:
+        new = [c for c in result.channels if c.is_new and c.english and n in c.niches]
+        out.append((f"New English channels: {n}",
+                    _clip([_channel_line(c) for c in new[:25]] or ["None found."])))
+    for n in niches:
+        rows = []
+        for v in result.videos:
+            c = by_id.get(v.channel_id)
+            if v.niche != n or not v.english or not c:
+                continue
+            if c.subscribers is not None and c.subscribers >= SMALL_CHANNEL_SUBS:
+                continue
+            rows.append(f"- {v.title[:70]} | {v.channel_title} | subs {num(c.subscribers)}"
+                        f"{' | new channel' if c.is_new else ''} | views {num(v.views)} | "
+                        f"{day(v.published_at)} | {mins(v.duration_s)} | {v.url}")
+            if len(rows) == 12:
+                break
+        out.append((f"Small English channels, top videos: {n}",
+                    _clip(rows or ["None found."])))
     return out
 
 
@@ -354,5 +382,6 @@ def _cmd_escape(text: str, prop: bool = False) -> str:
 
 
 def notice_commands(result: ScanResult) -> list[str]:
+    # GitHub shows at most 10 notices per step, so 4 niches is the most that fits.
     return [f"::notice title={_cmd_escape(t, True)}::{_cmd_escape(m)}"
-            for t, m in notices(result)]
+            for t, m in notices(result)][:10]

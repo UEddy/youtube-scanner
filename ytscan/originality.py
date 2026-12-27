@@ -34,7 +34,7 @@ from zoneinfo import ZoneInfo
 
 from .api import ApiError, QuotaBudgetExceeded, YouTubeClient, http_transport
 from .report import _cmd_escape, day, mins, num
-from .scan import parse_duration, parse_time
+from .scan import is_english, parse_duration, parse_time
 
 HERE = Path(__file__).resolve().parent.parent
 PACIFIC = ZoneInfo("America/Los_Angeles")
@@ -136,17 +136,6 @@ def stem(word: str) -> str:
 
 def words(text: str) -> list[str]:
     return [stem(w) for w in re.findall(r"[a-z0-9]+", text.lower()) if w not in STOP]
-
-
-def is_english(snippet: dict) -> bool:
-    for key in ("defaultAudioLanguage", "defaultLanguage"):
-        lang = (snippet.get(key) or "").lower()
-        if lang and not lang.startswith("en"):
-            return False
-    letters = [c for c in snippet.get("title", "") if c.isalpha()]
-    if letters and sum(not c.isascii() for c in letters) / len(letters) > 0.3:
-        return False
-    return True
 
 
 @dataclass

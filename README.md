@@ -21,9 +21,13 @@ and the **Summary** page shows:
 The run also has a downloadable **youtube-scan** file with a styled
 `report.html` and two CSVs (`channels.csv`, `videos.csv`).
 
-A short plain-text version also appears as notices at the top of each run
-(one for new channels, one per niche). They can be read through the GitHub
-API, and they are removed with the run by the 25-day cleanup.
+A short plain-text version also appears as notices at the top of each run:
+a summary with how many new channels and videos each niche turned up
+(English and other languages counted apart), then for each niche the new
+English channels and the top videos from small English channels (under 100K
+subscribers). They are lists and counts of raw YouTube data, with no averages
+or ratios, and they are removed with the run by the 25-day cleanup. GitHub
+shows at most 10 notices per run, so keep to 4 niches.
 
 ## Check an idea before you make it
 

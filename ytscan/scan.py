@@ -28,6 +28,7 @@ class Video:
     duration_s: int | None
     niche: str = ""
     keyword: str = ""
+    english: bool = True  # from the video's language fields and title script
 
     @property
     def url(self) -> str:
@@ -50,6 +51,10 @@ class Channel:
     uploads: list[Video] = field(default_factory=list)   # latest uploads (up to 50)
     first_upload_at: datetime | None = None              # only when all uploads were seen
     is_new: bool = False
+
+    @property
+    def english(self) -> bool:
+        return any(v.english for v in self.hits) if self.hits else True
 
     @property
     def url(self) -> str:
@@ -86,6 +91,19 @@ def parse_duration(value: str | None) -> int | None:
     return d * 86400 + h * 3600 + mi * 60 + s
 
 
+def is_english(snippet: dict) -> bool:
+    """False when the video says it isn't English, or its title is mostly
+    non-Latin script (Hindi, Telugu and so on). A search filter, not a metric."""
+    for key in ("defaultAudioLanguage", "defaultLanguage"):
+        lang = (snippet.get(key) or "").lower()
+        if lang and not lang.startswith("en"):
+            return False
+    letters = [c for c in snippet.get("title", "") if c.isalpha()]
+    if letters and sum(not c.isascii() for c in letters) / len(letters) > 0.3:
+        return False
+    return True
+
+
 def _int(stats: dict, key: str) -> int | None:
     v = stats.get(key)
     return int(v) if v is not None else None
@@ -105,6 +123,7 @@ def _video_from_item(item: dict) -> Video:
         likes=_int(st, "likeCount"),
         comments=_int(st, "commentCount"),
         duration_s=parse_duration(cd.get("duration")),
+        english=is_english(sn),
     )
 
 

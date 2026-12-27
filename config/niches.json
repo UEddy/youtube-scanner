@@ -5,23 +5,49 @@
   "video_window_days": 45,
   "max_channel_age_days": 90,
   "min_video_seconds": 240,
-  "durations": ["medium", "long"],
+  "durations": [
+    "medium",
+    "long"
+  ],
   "search_pages_per_keyword": 1,
   "max_search_calls": 60,
   "max_units": 3000,
-  "max_channels_to_inspect": 150,
+  "max_channels_to_inspect": 300,
   "niches": {
+    "money": {
+      "rpm_niche": "finance",
+      "keywords": [
+        "personal finance",
+        "money explained",
+        "cost of living",
+        "why is everything so expensive"
+      ]
+    },
     "economy": {
       "rpm_niche": "finance",
-      "keywords": ["economy explained", "how the economy works", "federal reserve explained", "stock market explained"]
+      "keywords": [
+        "economy explained",
+        "how the economy works",
+        "federal reserve explained",
+        "stock market explained"
+      ]
     },
     "tech": {
       "rpm_niche": "tech",
-      "keywords": ["ai explained", "ai explained for beginners", "how ai works", "tech explained"]
+      "keywords": [
+        "ai explained",
+        "ai explained for beginners",
+        "how ai works",
+        "tech explained"
+      ]
     },
     "history": {
       "rpm_niche": "education",
-      "keywords": ["history mysteries", "unsolved history", "history documentary"]
+      "keywords": [
+        "history mysteries",
+        "unsolved history",
+        "history documentary"
+      ]
     }
   }
 }

@@ -177,16 +177,25 @@ class ScanTests(unittest.TestCase):
                 self.assertTrue((Path(d) / name).exists())
 
 
+    def test_english_flag(self):
+        from ytscan.scan import is_english
+        self.assertTrue(is_english({"title": "Why the economy feels broken"}))
+        self.assertFalse(is_english({"title": "गैस की कीमतें और महंगाई"}))
+        self.assertFalse(is_english({"title": "Economy", "defaultAudioLanguage": "hi"}))
+        self.assertTrue(is_english({"title": "Economy", "defaultAudioLanguage": "en-US"}))
+
     def test_run_notices_are_single_line_and_raw(self):
         result, _ = scan()
         cmds = report.notice_commands(result)
-        self.assertEqual(len(cmds), 1 + len(CONFIG["niches"]))
+        self.assertEqual(len(cmds), min(10, 1 + 2 * len(CONFIG["niches"])))
         for c in cmds:
             self.assertTrue(c.startswith("::notice title="))
             self.assertNotIn("\n", c)
             self.assertNotIn("\r", c)
             self.assertNotIn("Est.", c)
         joined = " ".join(m for _, m in report.notices(result))
+        self.assertIn("English / other", joined)
+        self.assertNotIn("median", joined.lower())
         self.assertIn("Finance Stack", joined)
         self.assertNotIn("AIza", joined)
 
