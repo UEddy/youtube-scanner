@@ -3,7 +3,11 @@ name: Daily YouTube scan
 # This branch only: a one-off country check, started by hand. The daily scan
 # runs from main and is unchanged.
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      handles:
+        description: Channel handles, spaces between them
+        required: true
 
 permissions:
   contents: read
@@ -15,7 +19,7 @@ concurrency:
 jobs:
   country:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       # Pinned to a full commit SHA (v7.0.1) so a moved tag can't change it.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -25,17 +29,17 @@ jobs:
       - name: Collect channels
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
-          SEARCH_CALLS: "12"
-        run: python3 -m ytscan.country fetch
+          HANDLES: ${{ inputs.handles }}
+        run: python3 -m ytscan.firstpost fetch
 
       - name: Rows 0
-        run: python3 -m ytscan.country show 0
+        run: python3 -m ytscan.firstpost show 0
 
       - name: Rows 1
-        run: python3 -m ytscan.country show 1
+        run: python3 -m ytscan.firstpost show 1
 
       - name: Rows 2
-        run: python3 -m ytscan.country show 2
+        run: python3 -m ytscan.firstpost show 2
 
       - name: Rows 3
-        run: python3 -m ytscan.country show 3
+        run: python3 -m ytscan.firstpost show 3
