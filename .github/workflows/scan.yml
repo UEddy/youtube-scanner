@@ -25,7 +25,7 @@ jobs:
       - name: Collect channels
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
-          SEARCH_CALLS: "56"
+          SEARCH_CALLS: "12"
         run: python3 -m ytscan.country fetch
 
       - name: Rows 0

@@ -24,35 +24,20 @@ OUT = Path("out/rows.txt")
 NEW_DAYS = 120
 MIN_AGE_DAYS = 6
 CHUNK = 3400
+AFRICA = "NG GH KE ZA UG TZ ET CM ZW RW ZM SN CI".split()
 PER_STEP = 10
-KEYWORDS = """could you become a billionaire
-what if you had money
-would you rather money
-what if you animated
-how to get rich animated
-money explained animated
-explained like you're 5 money
-billionaire explained
-personal finance
-psychology of money
-stickman money
-wojak finance
-POV you became rich
-paycheck to paycheck
-cost of living
-why everything is expensive
-economy explained
-how companies make money
-rise and fall of company
-rich vs poor mindset
-credit card debt
-save money tips
-passive income
-investing for beginners
-levels of wealth
-millionaire story
-why you are broke
-stock market explained""".splitlines()
+KEYWORDS = """every level explained
+POV you get rich
+old money habits
+warren buffett advice
+charlie munger wisdom
+frugal living habits
+what poor people waste money on
+wealthy people habits
+what if everyone was rich
+rise and fall explained
+history of money
+elon musk net worth""".splitlines()
 
 
 def iso(d: datetime) -> str:
@@ -64,7 +49,7 @@ def searches(now: datetime):
     country's posting hours are favoured."""
     base = now.replace(hour=0, minute=0, second=0, microsecond=0)
     for i, kw in enumerate(KEYWORDS):
-        for back in (7, 18):
+        for back in ((7, 18)[i % 2],):
             yield kw, base - timedelta(days=back, hours=(i * 5 + back) % 24)
 
 
@@ -109,7 +94,9 @@ def fetch() -> int:
             o["n"] += 1
             o["1k"] += best.views >= 1000
             o["10k"] += best.views >= 10000
-            continue
+            if cc not in AFRICA:
+                continue
+            cc = "O" + cc
         pick = min(vs, key=lambda v: v.id)  # one video chosen without looking at views
         rows.append("|".join(str(x).replace("|", "/").replace("\n", " ") for x in (
             cc, c.created_at.strftime("%y%m%d"),
